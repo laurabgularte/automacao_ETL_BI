@@ -19,7 +19,7 @@ Este repositório contém um script em Python estruturado para automatizar o flu
 
    ```bash
    git clone https://github.com/laurabgularte/automacao_ETL_BI.git
-   cd seu-repositorio
+   cd automacao_ETL_BI
    ```
 
 2. Instale as dependências necessárias executando:
