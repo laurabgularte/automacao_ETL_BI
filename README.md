@@ -8,7 +8,7 @@ Este repositório contém um script em Python estruturado para automatizar o flu
 
 ## 🛠️ Tecnologias Utilizadas
 
-- **Python 3.x**
+- **Python 3.11**
 - **Pandas** (Manipulação e tratamento de dados)
 - **Requests** (Requisições HTTP para a API)
 - **SQLAlchemy & Psycopg2** (Conexão e carga no PostgreSQL)
