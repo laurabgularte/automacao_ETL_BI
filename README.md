@@ -1,5 +1,7 @@
 # Automação ETL: API para PostgreSQL (Power BI)
 
+> ⚠️ **Projeto de exemplo:** feito para demonstrar um pipeline ETL, sem uso em produção. A configuração sugerida usa a [JSONPlaceholder](https://jsonplaceholder.typicode.com), uma API pública com dados fictícios.
+
 Este repositório contém um script em Python estruturado para automatizar o fluxo de **ETL (Extração, Transformação e Carga)**. O objetivo é buscar dados atualizados de uma API, realizar o tratamento e a limpeza utilizando a biblioteca `pandas`, e persistir os dados consolidados em um banco de dados **PostgreSQL**, servindo de fonte otimizada para relatórios do **Power BI**.
 
 ---
@@ -24,16 +26,16 @@ Este repositório contém um script em Python estruturado para automatizar o flu
 
 2. Instale as dependências necessárias executando:
    ```bash
-   pip install pandas requests sqlalchemy psycopg2-binary
+   pip install -r requirements.txt
    ```
 
 ---
 
 ## 🚀 Como Configurar e Executar
 
-1. Abra o arquivo `etl.py`.
-2. Configure as credenciais do seu banco de dados PostgreSQL nas variáveis correspondentes (`DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`).
-3. Atualize a URL da API e o token de acesso na função `extrair_dados_api()`.
+1. Copie `.env.example` para `.env`.
+2. Preencha no `.env` as credenciais do PostgreSQL. A URL da API de exemplo já vem pronta, e o `API_TOKEN` pode ter qualquer texto, pois essa API não o utiliza.
+3. O `.env` está no `.gitignore`: nunca o envie para o GitHub.
 4. Execute o script via terminal:
    ```bash
    python etl.py
@@ -46,7 +48,9 @@ Este repositório contém um script em Python estruturado para automatizar o flu
 1. Abra o **Power BI Desktop**.
 2. Clique em **Obter Dados** e selecione o conector **Banco de Dados PostgreSQL**.
 3. Insira as credenciais do seu banco.
-4. Selecione a tabela gerada pelo script (`tb_dados_api`). Como os dados já chegam limpos e tipados, você garante um relatório de alta performance.
+4. Selecione a tabela gerada pelo script (`tb_dados_api`). A coluna `data_atualizacao` é gravada com fuso horário (gerada em UTC); confira o horário exibido no relatório.
+
+O script agenda apenas a carga no banco. No modo Importação, configure também a atualização do relatório no Power BI.
 
 ---
 
@@ -56,3 +60,18 @@ Para manter o seu relatório sempre atualizado, você pode configurar este scrip
 
 - No **Windows**: Utilize o _Agendador de Tarefas_.
 - No **Linux/macOS**: Configure uma rotina no _Crontab_.
+
+No agendamento, use o caminho completo do Python e do script, e defina a pasta do projeto como pasta inicial. O script termina com código `1` em caso de falha.
+
+```bash
+# crontab: todo dia às 6h
+0 6 * * * cd /caminho/automacao_ETL_BI && /caminho/python etl.py >> etl.log 2>&1
+```
+
+---
+
+## ⚠️ Comportamento da carga
+
+- Cada execução substitui o conteúdo da tabela em uma única transação.
+- Se a API não retornar registros, a tabela anterior é preservada e o script termina com erro.
+- Se a API passar a enviar colunas novas ou tipos diferentes, ajuste a tabela (ou apague-a para ser recriada).
